@@ -37,7 +37,7 @@ def body_and_refs():
 
 def test_anonymized(xml):
     vis = text_of(xml)
-    for s in [fm.AUTHOR, fm.AFFIL, fm.REPO.split("://")[1], "github.com", "TFSC"]:
+    for s in [fm.AUTHOR, fm.AFFIL, fm.REPO.partition("://")[2] or fm.REPO, "github.com", "TFSC"]:
         assert s not in vis, s
 
 
@@ -121,7 +121,8 @@ def test_figures_tables_cited():
 
 
 def test_bundle_anonymized():
-    ids = [fm.AUTHOR, fm.AFFIL, fm.REPO.split("://")[1]]
+    ids = [i for i in (fm.AUTHOR, fm.AFFIL, fm.REPO.partition("://")[2] or fm.REPO)
+           if not i.startswith("[")]
     with zipfile.ZipFile(OUT / "TIS_REPRODUCIBILITY_BUNDLE.zip") as z:
         for n in z.namelist():
             data = z.read(n)

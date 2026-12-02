@@ -166,8 +166,9 @@ Astromaterials Data Repository listed (DOIs, SHA-256) in
 def anonymizer():
     import build_front_matter_tis as fm
     subs = [(fm.REPO, "[repository URL withheld for review]"),
-            (fm.REPO.split("://")[1], "[repository URL withheld for review]"),
+            (fm.REPO.partition("://")[2], "[repository URL withheld for review]"),
             (fm.AFFIL, "[Affiliation]"), (fm.AUTHOR, "[Author]")]
+    subs = [(a, z) for a, z in subs if a and a != z]
 
     def anon(data):
         for a, z in subs:
