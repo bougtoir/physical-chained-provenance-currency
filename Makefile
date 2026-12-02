@@ -30,3 +30,7 @@ test:
 	$(PY) -m pytest tests/ -q
 
 .PHONY: all data sims figures tables test
+
+tis: canonical
+	$(PY) analysis/build_docx.py --journal tis
+	cd analysis && $(PY) build_front_matter_tis.py && $(PY) build_tis_package.py

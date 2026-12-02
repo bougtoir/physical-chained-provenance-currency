@@ -1,0 +1,5 @@
+- Technological change can alter which authentication institution is viable
+- Adaptive switching extends viability by 27.5% under symmetric progress
+- Lineage-preserving authentication is optimal only in a narrow technology window
+- Inheriting predecessor bulk material adds no security against synthesis
+- More markers or issuers need not make authentication more robust

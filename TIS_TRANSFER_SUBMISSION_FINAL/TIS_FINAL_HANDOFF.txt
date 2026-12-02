@@ -1,0 +1,18 @@
+SUBMISSION READY — Technology in Society (subscription route, no APC)
+
+Gate: PASS 25/32 (TIS_FINAL_GATE.md). QC: TIS_FINAL_QC_REPORT.md.
+Public repository: https://github.com/bougtoir/physical-chained-provenance-currency
+
+Editorial Manager upload:
+1. TIS_TITLE_PAGE.docx (title page, identifying)
+2. TIS_MAIN_MANUSCRIPT_FINAL.docx (anonymized manuscript)
+3. figures/Figure_1.png ... Figure_10.png
+4. TIS_TABLES_EDITABLE.docx (if tables requested separately)
+5. TIS_HIGHLIGHTS.docx
+6. TIS_COVER_LETTER_FINAL.docx
+7. TIS_REPRODUCIBILITY_BUNDLE.zip (supplementary)
+
+Human-only actions:
+- Write author biography (<=100 words) and upload as editable file.
+- Enter corresponding-author e-mail/ORCID in Editorial Manager.
+- Choose subscription (do not select open access) and complete EM declarations.

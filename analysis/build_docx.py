@@ -1,11 +1,18 @@
 #!/usr/bin/env python3
-"""Build TFSC_MAIN_MANUSCRIPT_FINAL.docx from manuscript/manuscript.md.
+"""Build the main-manuscript DOCX from Markdown source.
+
+Default (TFSC): manuscript/manuscript.md -> TFSC_SUBMISSION_FINAL/TFSC_MAIN_MANUSCRIPT_FINAL.docx
+(with author line). ``--journal tis``: manuscript/manuscript_tis.md ->
+TIS_TRANSFER_SUBMISSION_FINAL/TIS_MAIN_MANUSCRIPT_FINAL.docx, anonymized for
+double-anonymized review (no author line; title page built separately) and
+APA references set with a hanging indent.
 
 Times New Roman 12 pt body / 10 pt captions; all math -> OMML via
 latex2mathml + docx-equation. Figures embedded inline right after first
 citation; tables 1-4, 6 rendered from tables/*.csv at first citation;
 table 5 is the in-text falsification table.
 """
+import argparse
 import csv
 import json
 import re
@@ -23,6 +30,12 @@ MD = ROOT / "manuscript" / "manuscript.md"
 FIG = ROOT / "figures"
 TBL = ROOT / "tables"
 OUT = ROOT / "TFSC_SUBMISSION_FINAL" / "TFSC_MAIN_MANUSCRIPT_FINAL.docx"
+JOURNALS = {
+    "tfsc": dict(md=MD, out=OUT, anonymized=False),
+    "tis": dict(md=ROOT / "manuscript" / "manuscript_tis.md",
+                out=ROOT / "TIS_TRANSFER_SUBMISSION_FINAL" / "TIS_MAIN_MANUSCRIPT_FINAL.docx",
+                anonymized=True),
+}
 CANON = ROOT / "results" / "canonical_results.json"
 
 FONT = "Times New Roman"
@@ -172,7 +185,8 @@ def fmt_csv_table(path):
     return rows
 
 
-def main():
+def main(journal="tfsc"):
+    cfg = JOURNALS[journal]
     canon = load_canonical()
     doc = Document()
     st = doc.styles['Normal']
@@ -181,7 +195,8 @@ def main():
     st.element.rPr.rFonts.set(qn('w:ascii'), FONT)
     st.element.rPr.rFonts.set(qn('w:hAnsi'), FONT)
 
-    text = inject(MD.read_text(), load_canonical())
+    text = inject(cfg['md'].read_text(), load_canonical())
+    in_refs = False
     # strip working-draft note
     text = re.sub(r'\*\(Working draft[^)]*\)\*\n\n', '', text)
 
@@ -205,6 +220,9 @@ def main():
             p = doc.add_paragraph()
             p.alignment = WD_ALIGN_PARAGRAPH.CENTER
             set_run(p.add_run(ln[2:].strip()), 16, bold=True)
+            if cfg['anonymized']:
+                i += 1
+                continue
             # author line
             p2 = doc.add_paragraph()
             p2.alignment = WD_ALIGN_PARAGRAPH.CENTER
@@ -213,6 +231,7 @@ def main():
             p3.alignment = WD_ALIGN_PARAGRAPH.CENTER
             set_run(p3.add_run('Shiga University, Data Science and AI Innovation Research Promotion Center (DSAI)'), 12, italic=True)
         elif ln.startswith('## '):
+            in_refs = ln.strip() == '## References'
             p = doc.add_paragraph()
             set_run(p.add_run(ln[3:].strip()), 14, bold=True)
         elif ln.startswith('### '):
@@ -246,6 +265,11 @@ def main():
             for r in p.runs:
                 r.font.bold = True
                 r.font.size = Pt(10)
+        elif in_refs and cfg['anonymized']:
+            p = doc.add_paragraph()
+            add_rich(p, ln)
+            p.paragraph_format.left_indent = Inches(0.5)
+            p.paragraph_format.first_line_indent = Inches(-0.5)
         else:
             p = doc.add_paragraph()
             add_rich(p, ln)
@@ -275,12 +299,15 @@ def main():
         for dg in sectPr.findall(qn('w:docGrid')):
             sectPr.remove(dg)
 
-    OUT.parent.mkdir(exist_ok=True)
-    doc.save(OUT)
+    out = cfg['out']
+    out.parent.mkdir(exist_ok=True)
+    doc.save(out)
     print('figures inserted:', sorted(fig_done))
     print('tables inserted:', sorted(tbl_done))
-    print('wrote', OUT)
+    print('wrote', out)
 
 
 if __name__ == '__main__':
-    main()
+    ap = argparse.ArgumentParser()
+    ap.add_argument('--journal', choices=sorted(JOURNALS), default='tfsc')
+    main(ap.parse_args().journal)

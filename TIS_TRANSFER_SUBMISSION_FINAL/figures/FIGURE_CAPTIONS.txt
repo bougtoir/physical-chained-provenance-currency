@@ -1,0 +1,19 @@
+Figure 1. PCPC architecture: the issuer batches an abundant substrate with a public, dated, isotopically fingerprinted source mixture; optional predecessor inheritance closes the material chain.
+
+Figure 2. Attacker geometry in fingerprint space: the forgery is constrained to the attainable-source subset; source separation Δ and within-source scatter σ set the verification problem.
+
+Figure 3. Static regime comparison: Material Rotation Asymmetry (MRA) and counterfeit viability as functions of normalized synthesis cost c_syn/V for architectures M0-M3b.
+
+Figure 4. Forgery pass probability P_F as a function of partial source access q and effective dimensionality d_eff; verification binds only above Δ/σ ≈ 4.
+
+Figure 5. Inclusion-chaining net benefit (lineage floor minus verification burden and issuer cost) across inclusion fraction α and verification-burden coefficient; positive only in the low-burden corner.
+
+Figure 6. Phase diagram in (Δ/σ, c_syn/V): verification-limited, viable, economically forgeable, and technologically obsolete regions; the expiration frontier lies near c_syn/V ≈ 0.05.
+
+Figure 7. Retrospective authentication: log10 Bayes factor for a forged chain link versus depth k, for coarse and near-perfect fabricators.
+
+Figure 8. Endogenous institutional transitions: optimal authentication regime over normalized technology-progression steps for trajectories T1-T4 (T1 symmetric; T2 attacker-favoring; T3 defender-favoring; T4 discontinuous breakthrough). Steps index technology states, not calendar time.
+
+Figure 9. Regime map: optimal regime in (c_syn/V, c_ver/V) space for three microfabrication-cost tiers, with T1-T4 trajectories overlaid.
+
+Figure 10. Value of adaptive switching versus the best fixed regime and versus immediate exit, per trajectory and switching-weight κ.
