@@ -26,6 +26,7 @@ MS = ROOT / "manuscript" / "manuscript_tis.md"
 BUNDLE_DIRS = ["analysis", "scripts", "tests", "manuscript", "results", "tables", "figures"]
 BUNDLE_FILES = ["LICENSE", "Makefile", "README.md", "requirements.txt", "data/acquisition_ledger.csv"]
 PROCESSED_EXCLUDE = {"sample_concentrations.csv"}
+TEXT_SUFFIXES = {".py", ".md", ".txt", ".csv", ".json", "", ".cfg", ".toml"}
 
 LATEX_TXT = [(r"\(", ""), (r"\)", ""), (r"\mathrm{CRT}_{0.5}", "CRT0.5"),
              (r"d_{\mathrm{eff}}", "d_eff"), (r"c_{\mathrm{syn}}", "c_syn"),
@@ -110,6 +111,10 @@ def pptx(figs, tables):
         s = prs.slides.add_slide(blank)
         header(s, f"Figure {n}", cap)
         pic = s.shapes.add_picture(str(path), PInches(0), PInches(0.9), height=PInches(5.3))
+        max_w = PInches(12.5)
+        if pic.width > max_w:
+            pic.height = int(pic.height * max_w / pic.width)
+            pic.width = max_w
         pic.left = int((prs.slide_width - pic.width) / 2)
     for n, cap, rows in tables:
         s = prs.slides.add_slide(blank)
@@ -133,8 +138,10 @@ Companion code and data pipeline for the anonymized manuscript
 
 ## 1. System requirements
 
-Python 3.10+, packages in `requirements.txt` (plus python-docx,
-latex2mathml, docx-equation and python-pptx for document builds).
+Python 3.10+, packages pinned in `requirements.txt`.
+
+Author names, affiliation and the repository URL are replaced by
+placeholders in this review copy.
 
 ## 2. Exact reproduction command
 
@@ -156,7 +163,22 @@ Astromaterials Data Repository listed (DOIs, SHA-256) in
 """
 
 
+def anonymizer():
+    import build_front_matter_tis as fm
+    subs = [(fm.REPO, "[repository URL withheld for review]"),
+            (fm.REPO.split("://")[1], "[repository URL withheld for review]"),
+            (fm.AFFIL, "[Affiliation]"), (fm.AUTHOR, "[Author]")]
+
+    def anon(data):
+        for a, z in subs:
+            data = data.replace(a, z)
+        assert not any(a in data for a, _ in subs)
+        return data
+    return anon
+
+
 def bundle():
+    anon = anonymizer()
     zpath = OUT / "TIS_REPRODUCIBILITY_BUNDLE.zip"
     base = "physical-chained-provenance-currency"
     title = MS.read_text().splitlines()[0].lstrip("# ").strip()
@@ -169,7 +191,11 @@ def bundle():
         files += [p for p in sorted((ROOT / "data" / "processed").glob("*"))
                   if p.name not in PROCESSED_EXCLUDE]
         for p in files:
-            z.write(p, f"{base}/{p.relative_to(ROOT)}")
+            arc = f"{base}/{p.relative_to(ROOT)}"
+            if p.suffix in TEXT_SUFFIXES:
+                z.writestr(arc, anon(p.read_text()))
+            else:
+                z.write(p, arc)
     return zpath
 
 

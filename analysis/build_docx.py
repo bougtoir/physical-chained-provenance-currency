@@ -185,7 +185,7 @@ def fmt_csv_table(path):
     return rows
 
 
-def main(journal="tfsc"):
+def main(journal="tfsc", out=None):
     cfg = JOURNALS[journal]
     canon = load_canonical()
     doc = Document()
@@ -299,7 +299,7 @@ def main(journal="tfsc"):
         for dg in sectPr.findall(qn('w:docGrid')):
             sectPr.remove(dg)
 
-    out = cfg['out']
+    out = Path(out) if out else cfg['out']
     out.parent.mkdir(exist_ok=True)
     doc.save(out)
     print('figures inserted:', sorted(fig_done))

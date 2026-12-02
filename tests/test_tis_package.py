@@ -19,10 +19,10 @@ CANON = {k: v["display"] for k, v in json.loads((ROOT / "results" / "canonical_r
 
 
 @pytest.fixture(scope="module")
-def xml():
-    b.main("tis")
-    fm.main()
-    return zipfile.ZipFile(OUT / "TIS_MAIN_MANUSCRIPT_FINAL.docx").read("word/document.xml").decode()
+def xml(tmp_path_factory):
+    out = tmp_path_factory.mktemp("tis") / "ms.docx"
+    b.main("tis", out=out)
+    return zipfile.ZipFile(out).read("word/document.xml").decode()
 
 
 def text_of(xml):
@@ -37,7 +37,7 @@ def body_and_refs():
 
 def test_anonymized(xml):
     vis = text_of(xml)
-    for s in ["Onishi", "Shiga", "DSAI", "bougtoir", "github.com", "TFSC"]:
+    for s in [fm.AUTHOR, fm.AFFIL, fm.REPO.split("://")[1], "github.com", "TFSC"]:
         assert s not in vis, s
 
 
@@ -50,7 +50,8 @@ def test_abstract_keywords():
 
 
 def test_highlights():
-    hl = (OUT / "TIS_HIGHLIGHTS.txt").read_text().strip().splitlines()
+    hl = fm.inject(fm.HIGHLIGHTS, fm.canon()).strip().splitlines()
+    assert (OUT / "TIS_HIGHLIGHTS.txt").read_text().strip().splitlines() == hl
     assert 3 <= len(hl) <= 5
     assert all(len(h[2:]) <= 85 for h in hl)
     assert "{{" not in "".join(hl)
@@ -117,3 +118,11 @@ def test_figures_tables_cited():
         assert re.search(rf"\bTable\s*{n}\b", body), n
     for n in range(1, 11):
         assert (OUT / "figures" / f"Figure_{n}.png").exists()
+
+
+def test_bundle_anonymized():
+    ids = [fm.AUTHOR, fm.AFFIL, fm.REPO.split("://")[1]]
+    with zipfile.ZipFile(OUT / "TIS_REPRODUCIBILITY_BUNDLE.zip") as z:
+        for n in z.namelist():
+            data = z.read(n)
+            assert not any(i.encode() in data for i in ids), n
